@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Investment Calculators</title>
+  <style>
+    :root {
+      --bg: #0f172a; /* slate-900 */
+      --panel: #111827; /* gray-900 */
+      --muted: #94a3b8; /* slate-400 */
+      --text: #e5e7eb; /* gray-200 */
+      --accent: #22c55e; /* green-500 */
+      --accent-2: #38bdf8; /* sky-400 */
+      --warn: #f59e0b; /* amber-500 */
+      --error: #ef4444; /* red-500 */
+      --card: #0b1220; /* deep slate */
+      --input: #0b1220;
+      --ring: rgba(56, 189, 248, 0.35);
+      --shadow: 0 10px 25px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.35);
+    }
+    html, body { height: 100%; }
+    body {
+      margin: 0; background: radial-gradient(1200px 800px at 10% -10%, #0b1220 0%, var(--bg) 45%, #0a0f1c 100%);
+      color: var(--text); font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica Neue, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      line-height: 1.5; 
+    }
+    .wrap { max-width: 1100px; margin: 32px auto; padding: 0 16px 48px; }
+    header { text-align: center; margin-bottom: 28px; }
+    h1 { font-size: 34px; margin: 6px 0 8px; letter-spacing: .2px; }
+    .sub { color: var(--muted); font-size: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+    .card { background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.02)); border: 1px solid rgba(255,255,255,.06); border-radius: 18px; padding: 18px; box-shadow: var(--shadow); }
+    .card h2 { margin: 6px 0 6px; font-size: 18px; }
+    .inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .inputs label { font-size: 12px; color: var(--muted); }
+    .inputs input { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.08); background: var(--input); color: var(--text); outline: none; }
+    .inputs input:focus { box-shadow: 0 0 0 3px var(--ring); border-color: var(--accent-2); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btns { display: flex; gap: 10px; margin-top: 12px; }
+    button { cursor: pointer; border: 1px solid rgba(255,255,255,.1); border-radius: 12px; padding: 10px 14px; background: #0d1b2a; color: var(--text); transition: .15s ease all; }
+    button:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(0,0,0,.35); }
+    button.primary { background: linear-gradient(135deg, var(--accent-2), var(--accent)); border: none; color: #00110a; font-weight: 700; }
+    .out { margin-top: 12px; padding: 10px 12px; background: rgba(56, 189, 248, .06); border: 1px dashed rgba(56, 189, 248, .35); border-radius: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .note { font-size: 12px; color: var(--muted); margin-top: 8px; }
+    .footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 26px; }
+    .full { grid-column: 1 / -1; }
+    .err { color: var(--error); font-size: 12px; margin-top: 4px; }
+    .tiny { font-size: 11px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="tiny" style="letter-spacing:.12em; text-transform:uppercase; color:var(--accent-2);">Finance Toolkit</div>
+      <h1>Investment Calculators</h1>
+      <div class="sub">Simple & Compound Interest, ROI, Future/Present Value, NPV, and Payback Period — all in one page.</div>
+    </header>
+
+    <div class="grid">
+      <!-- Simple Interest -->
+      <section class="card">
+        <h2>Simple Interest</h2>
+        <div class="muted">SI = (P × R × T) / 100</div>
+        <div class="inputs">
+          <div>
+            <label>Principal (P)</label>
+            <input id="siP" type="number" step="any" placeholder="e.g., 10000" />
+          </div>
+          <div>
+            <label>Rate % per year (R)</label>
+            <input id="siR" type="number" step="any" placeholder="e.g., 8" />
+          </div>
+          <div>
+            <label>Time (years) (T)</label>
+            <input id="siT" type="number" step="any" placeholder="e.g., 3" />
+          </div>
+        </div>
+        <div class="btns">
+          <button class="primary" onclick="calcSI()">Calculate</button>
+          <button onclick="resetSI()">Reset</button>
+        </div>
+        <div id="siOut" class="out">—</div>
+      </section>
+
+      <!-- Compound Interest -->
+      <section class="card">
+        <h2>Compound Interest</h2>
+        <div class="muted">A = P × (1 + R/(n×100))^(nT),  CI = A − P</div>
+        <div class="inputs">
+          <div>
+            <label>Principal (P)</label>
+            <input id="ciP" type="number" step="any" placeholder="e.g., 10000" />
+          </div>
+          <div>
+            <label>Rate % per year (R)</label>
+            <input id="ciR" type="number" step="any" placeholder="e.g., 8" />
+          </div>
+          <div>
+            <label>Times compounded / year (n)</label>
+            <input id="ciN" type="number" step="1" placeholder="1, 4, 12..." />
+          </div>
+          <div>
+            <label>Time (years) (T)</label>
+            <input id="ciT" type="number" step="any" placeholder="e.g., 5" />
+          </div>
+        </div>
+        <div class="btns">
+          <button class="primary" onclick="calcCI()">Calculate</button>
+          <button onclick="resetCI()">Reset</button>
+        </div>
+        <div id="ciOut" class="out">—</div>
+      </section>
+
+      <!-- ROI -->
+      <section class="card">
+        <h2>Return on Investment (ROI)</h2>
+        <div class="muted">ROI = (Final − Initial) / Initial × 100%</div>
+        <div class="inputs">
+          <div>
+            <label>Initial Value</label>
+            <input id="roiInit" type="number" step="any" placeholder="e.g., 15000" />
+          </div>
+          <div>
+            <label>Final Value</label>
+            <input id="roiFinal" type="number" step="any" placeholder="e.g., 18500" />
+          </div>
+        </div>
+        <div class="btns">
+          <button class="primary" onclick="calcROI()">Calculate</button>
+          <button onclick="resetROI()">Reset</button>
+        </div>
+        <div id="roiOut" class="out">—</div>
+      </section>
+
+      <!-- Future Value -->
+      <section class="card">
+        <h2>Future Value (lump sum)</h2>
+        <div class="muted">FV = P × (1 + r/n)^(nT) where r = R/100</div>
+        <div class="inputs">
+          <div>
+            <label>Present Amount (P)</label>
+            <input id="fvP" type="number" step="any" placeholder="e.g., 20000" />
+          </div>
+          <div>
+            <label>Rate % per year (R)</label>
+            <input id="fvR" type="number" step="any" placeholder="e.g., 10" />
+          </div>
+          <div>
+            <label>Compounds / year (n)</label>
+            <input id="fvN" type="number" step="1" placeholder="1, 4, 12..." />
+          </div>
+          <div>
+            <label>Time (years) (T)</label>
+            <input id="fvT" type="number" step="any" placeholder="e.g., 7" />
+          </div>
+        </div>
+        <div class="btns">
+          <button class="primary" onclick="calcFV()">Calculate</button>
+          <button onclick="resetFV()">Reset</button>
+        </div>
+        <div id="fvOut" class="out">—</div>
+      </section>
+
+      <!-- Present Value -->
+      <section class="card">
+        <h2>Present Value</h2>
+        <div class="muted">PV = FV / (1 + r)^t where r = R/100</div>
+        <div class="inputs">
+          <div>
+            <label>Future Value (FV)</label>
+            <input id="pvFV" type="number" step="any" placeholder="e.g., 25000" />
+          </div>
+          <div>
+            <label>Discount Rate % (R)</label>
+            <input id="pvR" type="number" step="any" placeholder="e.g., 9" />
+          </div>
+          <div>
+            <label>Time (years) (t)</label>
+            <input id="pvT" type="number" step="any" placeholder="e.g., 4" />
+          </div>
+        </div>
+        <div class="btns">
+          <button class="primary" onclick="calcPV()">Calculate</button>
+          <button onclick="resetPV()">Reset</button>
+        </div>
+        <div id="pvOut" class="out">—</div>
+      </section>
+
+      <!-- NPV -->
+      <section class="card full">
+        <h2>Net Present Value (NPV)</h2>
+        <div class="muted">NPV = Σ(C<sub>t</sub> / (1+r)^t) − C<sub>0</sub>, where r = R/100</div>
+        <div class="inputs" style="grid-template-columns: 1fr 1fr 1fr 1fr;">
+          <div style="grid-column: span 2;">
+            <label>Cash Flows (comma-separated, include C0 as negative)</label>
+            <input id="npvCF" type="text" placeholder="e.g., -50000, 15000, 18000, 22000, 25000" />
+          </div>
+          <div>
+            <label>Discount Rate % (R)</label>
+            <input id="npvR" type="number" step="any" placeholder="e.g., 10" />
+          </div>
+          <div>
+            <label>Start discounting from t =</label>
+            <input id="npvStart" type="number" step="1" value="1" />
+          </div>
+        </div>
+        <div class="btns">
+          <button class="primary" onclick="calcNPV()">Calculate</button>
+          <button onclick="resetNPV()">Reset</button>
+        </div>
+        <div id="npvOut" class="out">—</div>
+        <div class="note">Tip: Enter C0 (initial investment) as a negative number. Remaining cash inflows/outflows should follow in order C1, C2, …</div>
+      </section>
+
+      <!-- Payback Period -->
+      <section class="card">
+        <h2>Payback Period</h2>
+        <div class="muted">Payback Period = Initial Investment / Annual Cash Inflow</div>
+        <div class="inputs">
+          <div>
+            <label>Initial Investment</label>
+            <input id="pbInit" type="number" step="any" placeholder="e.g., 50000" />
+          </div>
+          <div>
+            <label>Annual Cash Inflow</label>
+            <input id="pbInflow" type="number" step="any" placeholder="e.g., 12000" />
+          </div>
+        </div>
+        <div class="btns">
+          <button class="primary" onclick="calcPB()">Calculate</button>
+          <button onclick="resetPB()">Reset</button>
+        </div>
+        <div id="pbOut" class="out">—</div>
+        <div class="note">Note: This is the <em>simple</em> payback period. For uneven cash flows or discounted payback, consider summing cash flows year-by-year.</div>
+      </section>
+
+    </div>
+
+    <div class="footer">Built with vanilla HTML/CSS/JS. No tracking, no libraries. ✨</div>
+  </div>
+
+  <script>
+    // ---------- helpers ----------
+    const fmt = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
+    const fmt4 = new Intl.NumberFormat(undefined, { maximumFractionDigits: 4 });
+    function asNum(id) { return parseFloat(document.getElementById(id).value); }
+    function setOut(id, html) { document.getElementById(id).innerHTML = html; }
+    function isFiniteNum(v) { return typeof v === 'number' && isFinite(v); }
+
+    // ---------- Simple Interest ----------
+    function calcSI() {
+      const P = asNum('siP');
+      const R = asNum('siR');
+      const T = asNum('siT');
+      if (!isFiniteNum(P) || !isFiniteNum(R) || !isFiniteNum(T)) { setOut('siOut', '<span class="err">Enter P, R, T.</span>'); return; }
+      const SI = (P * R * T) / 100;
+      const A = P + SI;
+      setOut('siOut', `<div>Simple Interest: <b>${fmt.format(SI)}</b></div><div>Total Amount (A): <b>${fmt.format(A)}</b></div>`);
+    }
+    function resetSI(){ ['siP','siR','siT'].forEach(id=>document.getElementById(id).value=''); setOut('siOut','—'); }
+
+    // ---------- Compound Interest ----------
+    function calcCI(){
+      const P = asNum('ciP');
+      const R = asNum('ciR');
+      const n = asNum('ciN');
+      const T = asNum('ciT');
+      if (!isFiniteNum(P) || !isFiniteNum(R) || !isFiniteNum(n) || !isFiniteNum(T) || n <= 0){ setOut('ciOut', '<span class="err">Enter P, R, n (>0), T.</span>'); return; }
+      const A = P * Math.pow(1 + (R / (n * 100)), n * T);
+      const CI = A - P;
+      setOut('ciOut', `<div>Amount (A): <b>${fmt.format(A)}</b></div><div>Compound Interest (CI): <b>${fmt.format(CI)}</b></div>`);
+    }
+    function resetCI(){ ['ciP','ciR','ciN','ciT'].forEach(id=>document.getElementById(id).value=''); setOut('ciOut','—'); }
+
+    // ---------- ROI ----------
+    function calcROI(){
+      const I = asNum('roiInit');
+      const F = asNum('roiFinal');
+      if (!isFiniteNum(I) || !isFiniteNum(F) || I === 0){ setOut('roiOut','<span class="err">Enter Initial and Final (Initial ≠ 0).</span>'); return; }
+      const roi = ((F - I) / I) * 100;
+      setOut('roiOut', `<div>ROI: <b>${fmt4.format(roi)}%</b></div>`);
+    }
+    function resetROI(){ ['roiInit','roiFinal'].forEach(id=>document.getElementById(id).value=''); setOut('roiOut','—'); }
+
+    // ---------- Future Value (lump sum) ----------
+    function calcFV(){
+      const P = asNum('fvP');
+      const R = asNum('fvR');
+      const n = asNum('fvN');
+      const T = asNum('fvT');
+      if (!isFiniteNum(P) || !isFiniteNum(R) || !isFiniteNum(n) || !isFiniteNum(T) || n <= 0) { setOut('fvOut','<span class="err">Enter P, R, n (>0), T.</span>'); return; }
+      const r = R/100;
+      const FV = P * Math.pow(1 + r/n, n*T);
+      setOut('fvOut', `<div>Future Value (FV): <b>${fmt.format(FV)}</b></div>`);
+    }
+    function resetFV(){ ['fvP','fvR','fvN','fvT'].forEach(id=>document.getElementById(id).value=''); setOut('fvOut','—'); }
+
+    // ---------- Present Value ----------
+    function calcPV(){
+      const FV = asNum('pvFV');
+      const R = asNum('pvR');
+      const t = asNum('pvT');
+      if (!isFiniteNum(FV) || !isFiniteNum(R) || !isFiniteNum(t)) { setOut('pvOut','<span class="err">Enter FV, R, t.</span>'); return; }
+      const r = R/100;
+      const PV = FV / Math.pow(1 + r, t);
+      setOut('pvOut', `<div>Present Value (PV): <b>${fmt.format(PV)}</b></div>`);
+    }
+    function resetPV(){ ['pvFV','pvR','pvT'].forEach(id=>document.getElementById(id).value=''); setOut('pvOut','—'); }
+
+    // ---------- NPV ----------
+    function parseCF(str){
+      return str.split(',').map(s=>s.trim()).filter(s=>s.length>0).map(Number);
+    }
+    function calcNPV(){
+      const cfStr = document.getElementById('npvCF').value;
+      const arr = parseCF(cfStr);
+      const R = asNum('npvR');
+      const start = asNum('npvStart');
+      if (!arr.length || !isFiniteNum(R) || !isFiniteNum(start)) { setOut('npvOut','<span class="err">Enter cash flows, discount rate, and start t.</span>'); return; }
+      const r = R/100;
+      let NPV = 0;
+      // if user provided C0 as negative, we include as-is at t=0
+      for (let i = 0; i < arr.length; i++){
+        const t = i; // position in list is time t starting at 0
+        if (t < start) {
+          // typically t=0 (C0) is not discounted
+          NPV += arr[i];
+        } else {
+          NPV += arr[i] / Math.pow(1 + r, t);
+        }
+      }
+      setOut('npvOut', `<div>NPV: <b>${fmt.format(NPV)}</b></div>`);
+    }
+    function resetNPV(){ ['npvCF','npvR','npvStart'].forEach(id=>document.getElementById(id).value=''); setOut('npvOut','—'); }
+
+    // ---------- Payback Period ----------
+    function calcPB(){
+      const init = asNum('pbInit');
+      const inflow = asNum('pbInflow');
+      if (!isFiniteNum(init) || !isFiniteNum(inflow) || inflow <= 0) { setOut('pbOut','<span class="err">Enter Initial and Inflow (>0).</span>'); return; }
+      const years = init / inflow;
+      const yrs = Math.floor(years);
+      const months = Math.round((years - yrs) * 12);
+      setOut('pbOut', `<div>Payback Period: <b>${fmt4.format(years)}</b> years (~ <b>${yrs}</b> years <b>${months}</b> months)</div>`);
+    }
+    function resetPB(){ ['pbInit','pbInflow'].forEach(id=>document.getElementById(id).value=''); setOut('pbOut','—'); }
+  </script>
+</body>
+</html>
